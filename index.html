@@ -1,0 +1,29 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shadow Survival</title>
+<style>body{margin:0;overflow:hidden;background:#1b2433;color:#fff;font-family:system-ui}#hud{position:fixed;top:12px;left:12px;z-index:2;text-shadow:0 2px 8px #000}button{position:fixed;bottom:20px;z-index:2;border:0;border-radius:999px;padding:16px 20px;font-weight:800;background:#6d5df6;color:#fff}#andar{left:14px}#pegar{right:14px}#esquerda{left:14px;bottom:86px}#direita{left:82px;bottom:86px}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script></head>
+<body><div id="hud">🌙 Luna<br>🌿 Energia vital: <b id="energia">60</b><br>🎯 Missão: colete ervas e fuja das sombras</div>
+<button id="esquerda">◀</button><button id="direita">▶</button><button id="andar">Andar ▶</button><button id="pegar">Pegar erva 🌿</button>
+<script type="module">
+import * as THREE from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1b2433);scene.fog=new THREE.Fog(0x1b2433,10,45);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.append(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x334455,2.4));
+const rua=new THREE.Mesh(new THREE.PlaneGeometry(9,90),new THREE.MeshStandardMaterial({color:0x4a4a4a}));rua.rotation.x=-Math.PI/2;scene.add(rua);
+for(let i=0;i<16;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(2.6,4+Math.random()*4,2.6),new THREE.MeshStandardMaterial({color:i%3?0x8a6f55:0x6b7c8c}));p.position.set(i%2?6:-6,2,-6-i*5);scene.add(p)}
+const bondinho=new THREE.Group();const corpo=new THREE.Mesh(new THREE.BoxGeometry(2,2.2,5),new THREE.MeshStandardMaterial({color:0xf2c230}));corpo.position.y=1.4;bondinho.add(corpo);
+const teto=new THREE.Mesh(new THREE.BoxGeometry(2.2,.3,5.2),new THREE.MeshStandardMaterial({color:0x333333}));teto.position.y=2.65;bondinho.add(teto);bondinho.position.set(-2.6,0,-16);scene.add(bondinho);
+const ervas=[];for(let i=0;i<6;i++){const e=new THREE.Mesh(new THREE.ConeGeometry(.3,.9,8),new THREE.MeshStandardMaterial({color:0x35d66f,emissive:0x116633}));e.position.set(i%2?1.4:-1.4,.45,-7-i*7);scene.add(e);ervas.push(e)}
+const sombra=new THREE.Mesh(new THREE.SphereGeometry(.85,16,16),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.78}));sombra.scale.set(1,2.4,1);sombra.position.set(-2,2,-12);scene.add(sombra);
+let luna,mixer,parada,andandoAcao,andando=false,energia=60;
+new GLTFLoader().load('https://characters.vinish.dev/h1-base-bodies/woman-athletic.glb',g=>{luna=g.scene;luna.position.set(0,0,-2);scene.add(luna);mixer=new THREE.AnimationMixer(luna);
+parada=mixer.clipAction(g.animations.find(a=>a.name==='Idle'));andandoAcao=mixer.clipAction(g.animations.find(a=>a.name==='Walk'));parada.play();});
+function mover(v){andando=v;if(!mixer)return;if(v){andandoAcao.reset().fadeIn(.2).play();parada.fadeOut(.2)}else{parada.reset().fadeIn(.2).play();andandoAcao.fadeOut(.2)}}
+andar.onpointerdown=()=>mover(true);andar.onpointerup=()=>mover(false);
+esquerda.onclick=()=>{if(luna)luna.position.x=Math.max(-2.6,luna.position.x-.8)};
+direita.onclick=()=>{if(luna)luna.position.x=Math.min(2.6,luna.position.x+.8)};
+pegar.onclick=()=>{const e=ervas.find(e=>e.visible&&luna&&luna.position.distanceTo(e.position)<2.2);if(e){e.visible=false;energia=Math.min(100,energia+25);document.querySelector('#energia').textContent=energia;alert('Luna pegou a erva de cura! 🌿')}else alert('Chegue mais perto de uma erva 🌿')};
+const relogio=new THREE.Clock();function animar(){requestAnimationFrame(animar);const d=relogio.getDelta();if(mixer)mixer.update(d);
+if(luna&&andando)luna.position.z-=d*2;if(luna){camera.position.set(luna.position.x,2.6,luna.position.z+7.5);camera.lookAt(luna.position.x,1.2,luna.position.z-3)}
+ervas.forEach(e=>e.rotation.y+=d*2);sombra.position.z+=d*.5;renderer.render(scene,camera)}animar();
+</script></body></html>
