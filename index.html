@@ -1,10 +1,10 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Floresta</title>
-<style>body{margin:0;overflow:hidden;background:#0a120c;color:#fff;font-family:system-ui}#hud{position:fixed;top:12px;left:12px;z-index:2;text-shadow:0 2px 8px #000}button{position:fixed;bottom:20px;right:14px;z-index:2;border:0;border-radius:999px;padding:16px 20px;font-weight:800;background:#2e7d4f;color:#fff}</style>
+<style>body{margin:0;overflow:hidden;background:#0a120c;color:#fff;font-family:system-ui;touch-action:none}#hud{position:fixed;top:12px;left:12px;z-index:2;text-shadow:0 2px 8px #000}button{position:fixed;bottom:20px;right:14px;z-index:2;border:0;border-radius:999px;padding:16px 20px;font-weight:800;background:#2e7d4f;color:#fff}</style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script></head>
-<body><div id="hud">🌲 A Floresta<br>🌿 Ervas: <b id="ervas">0</b>/3 ❤️ <b id="vidas">2</b> 🏹 <b id="flechasN">8</b><br>v24 Mire com o ⊕ e colete as ervas</div>
+<body><div id="hud">🌲 A Floresta<br>🌿 Ervas: <b id="ervas">0</b>/3 ❤️ <b id="vidas">2</b> 🏹 <b id="flechasN">8</b><br>v27 Arraste a mira pro bicho e atire</div>
 <div id="joy" style="position:fixed;left:22px;bottom:26px;width:120px;height:120px;border-radius:50%;background:#ffffff22;z-index:3;touch-action:none"><div id="stick" style="position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#2e7d4f"></div></div>
 <div id="perigo" style="position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 60px #000;opacity:.35;z-index:1"></div>
-<div id="mira" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;z-index:2;pointer-events:none;text-shadow:0 0 6px #000">⊕</div>
+<div id="mira" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none"><div style="position:absolute;left:-30px;top:-2px;width:60px;height:4px;background:#ff4444;border-radius:2px"></div><div style="position:absolute;left:-2px;top:-30px;width:4px;height:60px;background:#ff4444;border-radius:2px"></div><div style="position:absolute;left:-7px;top:-7px;width:14px;height:14px;border:3px solid #ff4444;border-radius:50%"></div></div>
 <button id="pegar">Pegar erva 🌿</button><button id="atirar" style="bottom:86px;background:#8a5a2b">Atirar flecha 🏹</button>
 <script type="module">
 import * as THREE from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';import{MeshoptDecoder}from'three/addons/libs/meshopt_decoder.module.js';
@@ -15,9 +15,12 @@ scene.add(new THREE.HemisphereLight(0xbfd4ff,0x1a2a1a,1.1));
 const luaLuz=new THREE.DirectionalLight(0xdfeaff,1.2);luaLuz.position.set(5,10,2);scene.add(luaLuz);
 const chao=new THREE.Mesh(new THREE.CircleGeometry(60,32),new THREE.MeshStandardMaterial({color:0x1c2b1c}));chao.rotation.x=-Math.PI/2;scene.add(chao);
 const luaCeu=new THREE.Mesh(new THREE.SphereGeometry(2,24,24),new THREE.MeshBasicMaterial({color:0xf5ead0}));luaCeu.position.set(12,16,-45);scene.add(luaCeu);
-for(let i=0;i<220;i++){const a=Math.random()*Math.PI*2,r=7+Math.random()*38,x=Math.cos(a)*r,z=Math.sin(a)*r-12;
-const tronco=new THREE.Mesh(new THREE.CylinderGeometry(.14,.22,2.2,7),new THREE.MeshStandardMaterial({color:0x2a1f16}));tronco.position.set(x,1.1,z);scene.add(tronco);
-const copa=new THREE.Mesh(new THREE.ConeGeometry(1+Math.random()*.6,2.8,8),new THREE.MeshStandardMaterial({color:0x14301c}));copa.position.set(x,3.4,z);scene.add(copa)}
+for(let i=0;i<160;i++){const a=Math.random()*Math.PI*2,r=7+Math.random()*38,x=Math.cos(a)*r,z=Math.sin(a)*r-12,h=2+Math.random()*1.4;
+const tronco=new THREE.Mesh(new THREE.CylinderGeometry(.1,.2,h,7),new THREE.MeshStandardMaterial({color:0x3a2a1c,roughness:1}));tronco.position.set(x,h/2,z);tronco.rotation.z=(Math.random()-.5)*.08;scene.add(tronco);
+for(let j=0;j<3;j++){const copa=new THREE.Mesh(new THREE.ConeGeometry(1.15-j*.28+Math.random()*.25,1.7,9),new THREE.MeshStandardMaterial({color:[0x173d22,0x1d4d2a,0x265c33][j],roughness:1}));copa.position.set(x,h+.55+j*.75,z);scene.add(copa)}
+if(i%3===0){const arbusto=new THREE.Mesh(new THREE.SphereGeometry(.45+Math.random()*.3,8,7),new THREE.MeshStandardMaterial({color:0x1a4426,roughness:1}));arbusto.scale.y=.65;arbusto.position.set(x+1,.3,z+.6);scene.add(arbusto)}
+if(i%5===0){const pedra=new THREE.Mesh(new THREE.DodecahedronGeometry(.3+Math.random()*.25),new THREE.MeshStandardMaterial({color:0x555a55,roughness:1}));pedra.position.set(x-1,.2,z-.5);scene.add(pedra)}}
+for(let i=0;i<260;i++){const tufo=new THREE.Mesh(new THREE.ConeGeometry(.09,.42,5),new THREE.MeshStandardMaterial({color:0x2a6b35}));tufo.position.set(Math.random()*28-14,.2,Math.random()*58-52);scene.add(tufo)}
 const olhos=[];
 for(let i=0;i<7;i++){const par=new THREE.Group();
 for(const dx of[-.14,.14]){const olho=new THREE.Mesh(new THREE.SphereGeometry(.055,10,10),new THREE.MeshBasicMaterial({color:0xffe9a8}));olho.position.x=dx;par.add(olho)}
@@ -37,22 +40,26 @@ joy.onpointermove=e=>{if(!e.buttons)return;const r=joy.getBoundingClientRect();j
 joy.onpointerup=joy.onpointercancel=()=>{joyX=joyY=0;stick.style.left='35px';stick.style.top='35px';mover(false)};
 pegar.onclick=()=>{const e=ervas.find(e=>e.visible&&menina&&menina.position.distanceTo(e.position)<2.2);
 if(e){e.visible=false;coletadas++;document.querySelector('#ervas').textContent=coletadas;
-if(coletadas===1)surgir('./Lobo.glb?v=20',.55);if(coletadas===2)surgir('./Urso.glb?v=20',.8);if(coletadas===3)surgir('./Troll.glb?v=23',1);
+if(coletadas===1&&!bichos.some(b=>b.visible))surgir('./Lobo.glb?v=20',.55);
+if(coletadas===2&&!bichos.some(b=>b.visible))surgir('./Urso.glb?v=20',.8);
+if(coletadas===3)surgir('./Troll.glb?v=23',1);
 if(coletadas>=3)alert('Você pegou a última erva... mas o troll acordou! 🌲')}
 else alert('Chegue mais perto de uma erva 🌿')};
 const bichos=[];
-function surgir(arquivo,escala){new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(arquivo,g=>{const b=g.scene;b.scale.setScalar(escala);
+function surgir(arquivo,escala){if(bichos.some(b=>b.visible))return;new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(arquivo,g=>{const b=g.scene;b.scale.setScalar(escala);
 if(g.animations.length){const m=new THREE.AnimationMixer(b);m.clipAction(g.animations.find(x=>x.name==='walk')).play();b.userData.mixer=m}
 b.position.set(menina?menina.position.x+6:6,0,menina?menina.position.z-14:-14);
 b.userData.vida=arquivo.includes('Troll')?3:1;b.userData.troll=arquivo.includes('Troll');
 scene.add(b);bichos.push(b);alert('Algo saiu das árvores... 🏹 Mire e atire!')})}
-const flechas=[];
+const flechas=[];let miraX=innerWidth/2,miraY=innerHeight/2;
+const miraEl=document.querySelector('#mira');
+function moverMira(x,y){miraX=x;miraY=y;miraEl.style.left=x+'px';miraEl.style.top=y+'px'}
+addEventListener('pointermove',e=>{if(e.clientX>innerWidth*.35)moverMira(e.clientX,e.clientY)});
+addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.35&&e.target.tagName!=='BUTTON')moverMira(e.clientX,e.clientY)});
 atirar.onclick=()=>{if(flechasRestantes<=0){alert('Acabaram as flechas! 😱 Corra!');return}flechasRestantes--;document.querySelector('#flechasN').textContent=flechasRestantes;
-const frente=new THREE.Vector3(Math.sin(menina.rotation.y+Math.PI),0,Math.cos(menina.rotation.y+Math.PI));
-const b=bichos.filter(b=>b.visible&&menina&&menina.position.distanceTo(b.position)<18).sort((a,c)=>menina.position.distanceTo(a.position)-menina.position.distanceTo(c.position))[0];
-if(!b){alert('Você gastou uma flecha à toa... 👀');return}
-const paraBicho=new THREE.Vector3().subVectors(b.position,menina.position).normalize();
-if(frente.dot(paraBicho)<.75){alert('Errou! Vire a personagem pro bicho com o ⊕ 🎯');return}
+const b=bichos.find(b=>{if(!b.visible)return false;const v=new THREE.Vector3(b.position.x,1,b.position.z).project(camera);
+const sx=(v.x*.5+.5)*innerWidth,sy=(-v.y*.5+.5)*innerHeight;return Math.hypot(sx-miraX,sy-miraY)<90});
+if(!b){alert('Errou! Arraste a mira vermelha pra cima do bicho 🎯');return}
 const flecha=new THREE.Group();
 const haste=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.7,6),new THREE.MeshStandardMaterial({color:0x8a5a2b}));haste.rotation.x=Math.PI/2;flecha.add(haste);
 const ponta=new THREE.Mesh(new THREE.ConeGeometry(.06,.18,6),new THREE.MeshBasicMaterial({color:0xdddddd}));ponta.rotation.x=-Math.PI/2;ponta.position.z=-.44;flecha.add(ponta);
@@ -65,7 +72,7 @@ menina.position.x=Math.max(-14,Math.min(14,menina.position.x+joyX*d*2.6));
 menina.position.z=Math.max(-52,Math.min(6,menina.position.z+joyY*d*2.6))}
 if(menina){camera.position.lerp(new THREE.Vector3(menina.position.x,2.7,menina.position.z+7.5),Math.min(1,d*5));camera.lookAt(menina.position.x,1.2,menina.position.z-3)}
 ervas.forEach(e=>e.rotation.y+=d*1.5);
-if(tempo>proximoBicho&&coletadas<3){proximoBicho=tempo+25;surgir(vez%3===2?'./Troll.glb?v=23':vez%2?'./Urso.glb?v=20':'./Lobo.glb?v=20',vez%3===2?1:vez%2?.8:.55);vez++}
+if(tempo>proximoBicho&&coletadas<3&&!bichos.some(b=>b.visible)){proximoBicho=tempo+25;surgir(vez%3===2?'./Troll.glb?v=23':vez%2?'./Urso.glb?v=20':'./Lobo.glb?v=20',vez%3===2?1:vez%2?.8:.55);vez++}
 olhos.forEach((par,i)=>{par.visible=Math.sin(tempo*.7+i*2.3)>.55;if(menina)par.lookAt(camera.position)});
 document.querySelector('#perigo').style.opacity=.35+Math.max(0,Math.sin(tempo*.5))*.4;
 bichos.forEach(b=>{if(b.userData.mixer)b.userData.mixer.update(d);if(b.visible&&menina){b.position.x+=(menina.position.x-b.position.x)*d*.32;b.position.z+=(menina.position.z-b.position.z)*d*.32;b.position.y=Math.abs(Math.sin(tempo*5))*.06;b.lookAt(menina.position.x,0,menina.position.z);
