@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Floresta</title>
 <style>body{margin:0;overflow:hidden;background:#0a120c;color:#fff;font-family:system-ui;touch-action:none}#hud{position:fixed;top:12px;left:12px;z-index:2;text-shadow:0 2px 8px #000}button{position:fixed;bottom:20px;right:14px;z-index:2;border:0;border-radius:999px;padding:16px 20px;font-weight:800;background:#2e7d4f;color:#fff}</style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script></head>
-<body><div id="hud">🌲 A Floresta<br>🌿 Ervas: <b id="ervas">0</b>/3 ❤️ <b id="vidas">2</b> 🏹 <b id="flechasN">8</b><br>v30 Arraste a tela pra mirar</div>
+<body><div id="hud">🌲 A Floresta<br>🌿 Ervas: <b id="ervas">0</b>/3 ❤️ <b id="vidas">2</b> 🏹 <b id="flechasN">8</b><br>v31 Ande com o joystick, arraste a mira</div>
 <div id="joy" style="position:fixed;left:22px;bottom:26px;width:120px;height:120px;border-radius:50%;background:#ffffff22;z-index:3;touch-action:none"><div id="stick" style="position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#2e7d4f"></div></div>
 <div id="perigo" style="position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 60px #000;opacity:.3;z-index:1"></div>
 <div id="mira" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none"><div style="position:absolute;left:-34px;top:-3px;width:68px;height:6px;background:#ff4444;border-radius:3px"></div><div style="position:absolute;left:-3px;top:-34px;width:6px;height:68px;background:#ff4444;border-radius:3px"></div><div style="position:absolute;left:-9px;top:-9px;width:18px;height:18px;border:4px solid #ff4444;border-radius:50%"></div></div>
@@ -48,18 +48,18 @@ else alert('Chegue mais perto de uma erva 🌿')};
 const bichos=[];
 function surgir(arquivo,escala){if(bichos.some(b=>b.visible))return;new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(arquivo,g=>{const b=g.scene;b.scale.setScalar(escala);
 if(g.animations.length){const m=new THREE.AnimationMixer(b);m.clipAction(g.animations.find(x=>x.name==='walk')).play();b.userData.mixer=m}
-b.position.set(menina?menina.position.x+6:6,0,menina?menina.position.z-14:-14);
+b.position.set(menina?menina.position.x+3:3,0,menina?menina.position.z-11:-11);
 b.userData.vida=arquivo.includes('Troll')?3:1;b.userData.troll=arquivo.includes('Troll');
-scene.add(b);bichos.push(b);alert('Algo saiu das árvores... 🏹 Mire e atire!')})}
+scene.add(b);bichos.push(b);alert('Algo saiu das árvores na frente dela... 🏹 Mire e atire!')})}
 const flechas=[];let miraX=innerWidth/2,miraY=innerHeight/2;
-let ultimoX=null;
-addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.35&&e.target.tagName!=='BUTTON')ultimoX=e.clientX});
-addEventListener('pointermove',e=>{if(ultimoX!==null&&menina){menina.rotation.y-=(e.clientX-ultimoX)*.008;ultimoX=e.clientX}});
-addEventListener('pointerup',()=>ultimoX=null);
+const miraEl=document.querySelector('#mira');
+function moverMira(x,y){miraX=x;miraY=y;miraEl.style.left=x+'px';miraEl.style.top=y+'px'}
+addEventListener('pointermove',e=>{if(e.clientX>innerWidth*.35)moverMira(e.clientX,e.clientY)});
+addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.35&&e.target.tagName!=='BUTTON')moverMira(e.clientX,e.clientY)});
 atirar.onclick=()=>{if(flechasRestantes<=0){alert('Acabaram as flechas! 😱 Corra!');return}flechasRestantes--;document.querySelector('#flechasN').textContent=flechasRestantes;
 const b=bichos.find(b=>{if(!b.visible)return false;const v=new THREE.Vector3(b.position.x,1,b.position.z).project(camera);
 const sx=(v.x*.5+.5)*innerWidth,sy=(-v.y*.5+.5)*innerHeight;return Math.hypot(sx-miraX,sy-miraY)<160});
-if(!b){alert('Errou! Arraste a tela até a mira ficar no bicho 🎯');return}
+if(!b){alert('Errou! Arraste a mira vermelha pra cima do bicho 🎯');return}
 const flecha=new THREE.Group();
 const haste=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1,6),new THREE.MeshStandardMaterial({color:0x8a5a2b}));haste.rotation.x=Math.PI/2;flecha.add(haste);
 const ponta=new THREE.Mesh(new THREE.ConeGeometry(.09,.25,6),new THREE.MeshBasicMaterial({color:0xffffff}));ponta.rotation.x=-Math.PI/2;ponta.position.z=-.6;flecha.add(ponta);
@@ -70,12 +70,12 @@ function animar(){requestAnimationFrame(animar);const d=relogio.getDelta();tempo
 if(menina&&andando){const ang=Math.atan2(joyX,-joyY);menina.rotation.y+=((ang+Math.PI)-menina.rotation.y)*Math.min(1,d*10);
 menina.position.x=Math.max(-14,Math.min(14,menina.position.x+joyX*d*2.6));
 menina.position.z=Math.max(-52,Math.min(6,menina.position.z+joyY*d*2.6))}
-if(menina){const atras=new THREE.Vector3(Math.sin(menina.rotation.y)*7.5,2.7,Math.cos(menina.rotation.y)*7.5);camera.position.lerp(menina.position.clone().add(atras),Math.min(1,d*5));const frente=new THREE.Vector3(-Math.sin(menina.rotation.y)*4,1.2,-Math.cos(menina.rotation.y)*4);camera.lookAt(menina.position.clone().add(frente))}
+if(menina){camera.position.lerp(new THREE.Vector3(menina.position.x,2.7,menina.position.z+7.5),Math.min(1,d*5));camera.lookAt(menina.position.x,1.2,menina.position.z-3)}
 ervas.forEach(e=>e.rotation.y+=d*1.5);
 if(tempo>proximoBicho&&coletadas<3&&!bichos.some(b=>b.visible)){proximoBicho=tempo+45;surgir(vez%3===2?'./Troll.glb?v=23':vez%2?'./Urso.glb?v=20':'./Lobo.glb?v=20',vez%3===2?1:vez%2?.8:.55);vez++}
 olhos.forEach((par,i)=>{par.visible=Math.sin(tempo*.7+i*2.3)>.55;if(menina)par.lookAt(camera.position)});
 document.querySelector('#perigo').style.opacity=.3+Math.max(0,Math.sin(tempo*.5))*.35;
-bichos.forEach(b=>{if(b.userData.mixer)b.userData.mixer.update(d);if(b.visible&&menina){b.position.x+=(menina.position.x-b.position.x)*d*.1;b.position.z+=(menina.position.z-b.position.z)*d*.1;b.position.y=Math.abs(Math.sin(tempo*5))*.06;b.lookAt(menina.position.x,0,menina.position.z);
+bichos.forEach(b=>{if(b.userData.mixer)b.userData.mixer.update(d);if(b.visible&&menina){b.position.x+=(menina.position.x-b.position.x)*d*.08;b.position.z+=(menina.position.z-b.position.z)*d*.08;b.position.y=Math.abs(Math.sin(tempo*5))*.06;b.lookAt(menina.position.x,0,menina.position.z);
 if(menina.position.distanceTo(b.position)<1.6){b.visible=false;vidas--;document.querySelector('#vidas').textContent=vidas;
 if(b.userData.troll){alert('O troll pegou ela num ataque só... Fim de jogo 😱');location.reload()}
 else if(vidas<=0){alert('O bicho pegou ela... Fim de jogo 😱');location.reload()}
