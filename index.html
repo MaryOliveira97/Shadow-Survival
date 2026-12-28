@@ -16,7 +16,7 @@ const teto=new THREE.Mesh(new THREE.BoxGeometry(2.2,.3,5.2),new THREE.MeshStanda
 const ervas=[];for(let i=0;i<6;i++){const e=new THREE.Mesh(new THREE.ConeGeometry(.3,.9,8),new THREE.MeshStandardMaterial({color:0x35d66f,emissive:0x116633}));e.position.set(i%2?1.4:-1.4,.45,-7-i*7);scene.add(e);ervas.push(e)}
 const sombra=new THREE.Mesh(new THREE.SphereGeometry(.85,16,16),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.78}));sombra.scale.set(1,2.4,1);sombra.position.set(-2,2,-12);scene.add(sombra);
 let luna,mixer,parada,andandoAcao,andando=false,energia=60;
-new GLTFLoader().load('https://characters.vinish.dev/h1-base-bodies/woman-athletic.glb',g=>{luna=g.scene;luna.position.set(0,0,-2);scene.add(luna);mixer=new THREE.AnimationMixer(luna);
+new GLTFLoader().load('./Luna.glb',g=>{luna=g.scene;luna.position.set(0,0,-2);scene.add(luna);mixer=new THREE.AnimationMixer(luna);
 parada=mixer.clipAction(g.animations.find(a=>a.name==='Idle'));andandoAcao=mixer.clipAction(g.animations.find(a=>a.name==='Walk'));parada.play();});
 function mover(v){andando=v;if(!mixer)return;if(v){andandoAcao.reset().fadeIn(.2).play();parada.fadeOut(.2)}else{parada.reset().fadeIn(.2).play();andandoAcao.fadeOut(.2)}}
 andar.onpointerdown=()=>mover(true);andar.onpointerup=()=>mover(false);
@@ -27,3 +27,4 @@ const relogio=new THREE.Clock();function animar(){requestAnimationFrame(animar);
 if(luna&&andando)luna.position.z-=d*2;if(luna){camera.position.set(luna.position.x,2.6,luna.position.z+7.5);camera.lookAt(luna.position.x,1.2,luna.position.z-3)}
 ervas.forEach(e=>e.rotation.y+=d*2);sombra.position.z+=d*.5;renderer.render(scene,camera)}animar();
 </script></body></html>
+
