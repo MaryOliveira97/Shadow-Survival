@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shadow Survival</title>
 <style>body{margin:0;overflow:hidden;background:#141b2a;color:#fff;font-family:system-ui}#hud{position:fixed;top:12px;left:12px;z-index:2;text-shadow:0 2px 8px #000}button{position:fixed;bottom:20px;z-index:2;border:0;border-radius:999px;padding:16px 20px;font-weight:800;background:#6d5df6;color:#fff}#andar{left:14px}#pegar{right:14px}#esquerda{left:14px;bottom:86px}#direita{left:82px;bottom:86px}</style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script></head>
-<body><div id="hud">🌙 Luna<br>🌿 Energia vital: <b id="energia">60</b><br>🎯 Missão: colete ervas e fuja das sombras</div>
+<body><div id="hud">🌙 Luna<br>🌿 Energia vital: <b id="energia">60</b><br>v7 🎯 Missão: colete ervas e fuja das sombras</div>
 <button id="esquerda">◀</button><button id="direita">▶</button><button id="andar">Andar ▶</button><button id="pegar">Pegar erva 🌿</button>
 <script type="module">
 import * as THREE from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';import{MeshoptDecoder}from'three/addons/libs/meshopt_decoder.module.js';
@@ -21,10 +21,10 @@ const bondinho=new THREE.Group();const corpo=new THREE.Mesh(new THREE.BoxGeometr
 const teto=new THREE.Mesh(new THREE.BoxGeometry(2.2,.3,5.2),new THREE.MeshStandardMaterial({color:0x333333}));teto.position.y=2.65;bondinho.add(teto);for(let j=0;j<4;j++){const jn=new THREE.Mesh(new THREE.PlaneGeometry(.7,.7),new THREE.MeshBasicMaterial({color:0x101418}));jn.position.set(1.01,1.7,-1.8+j*1.2);jn.rotation.y=Math.PI/2;bondinho.add(jn)}bondinho.position.set(-2.6,0,-16);scene.add(bondinho);
 const ervas=[];for(let i=0;i<6;i++){const e=new THREE.Group();const caule=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.5,8),new THREE.MeshStandardMaterial({color:0x1e7a3c}));caule.position.y=.25;e.add(caule);for(let j=0;j<7;j++){const folha=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshStandardMaterial({color:0x35d66f,emissive:0x0d5527}));folha.scale.set(1,.35,.55);folha.position.set(Math.cos(j)*.16,.45+Math.sin(j*2)*.08,Math.sin(j)*.16);folha.rotation.y=-j;e.add(folha)}const brilho=new THREE.Mesh(new THREE.SphereGeometry(.1,12,12),new THREE.MeshBasicMaterial({color:0xd8ffe2}));brilho.position.y=.62;e.add(brilho);e.position.set(i%2?1.4:-1.4,0,-7-i*7);scene.add(e);ervas.push(e)}
 const sombra=new THREE.Group();sombra.position.set(-1.2,0,4);scene.add(sombra);let sombraMixer;
-new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('./Luna.glb',g=>{const corpo=g.scene;corpo.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0x050505,transparent:true,opacity:.9})});corpo.rotation.y=Math.PI;sombra.add(corpo);sombraMixer=new THREE.AnimationMixer(corpo);const andarSombra=g.animations.find(a=>a.name==='Run')||g.animations.find(a=>a.name==='Walk');if(andarSombra)sombraMixer.clipAction(andarSombra).play();});
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('./Luna.glb',g=>{const corpo=g.scene;corpo.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0x050505,transparent:true,opacity:.9})});corpo.rotation.y=Math.PI;sombra.add(corpo);sombraMixer=new THREE.AnimationMixer(corpo);const andarSombra=g.animations.find(a=>a.name==='correr')||g.animations.find(a=>a.name==='Run')||g.animations.find(a=>a.name==='andar');if(andarSombra)sombraMixer.clipAction(andarSombra).play();});
 let luna,mixer,parada,andandoAcao,andando=false,energia=60;
-new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('./Luna.glb',g=>{luna=g.scene;luna.traverse(o=>{const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m&&m.name==='Base_Teal')m.color.set(0x4a5230)})});const colete=new THREE.Mesh(new THREE.CylinderGeometry(.27,.24,.62,16),new THREE.MeshStandardMaterial({color:0x3d4526}));colete.scale.z=.68;colete.position.y=1.18;luna.add(colete);luna.position.set(0,0,-2);luna.rotation.y=Math.PI;scene.add(luna);mixer=new THREE.AnimationMixer(luna);
-parada=mixer.clipAction(g.animations.find(a=>a.name==='Idle'));andandoAcao=mixer.clipAction(g.animations.find(a=>a.name==='Walk'));parada.play();});
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('./Luna.glb',g=>{luna=g.scene;luna.position.set(0,0,-2);luna.rotation.y=Math.PI;scene.add(luna);mixer=new THREE.AnimationMixer(luna);
+parada=mixer.clipAction(g.animations.find(a=>a.name==='parado')||g.animations.find(a=>a.name==='Idle'));andandoAcao=mixer.clipAction(g.animations.find(a=>a.name==='andar')||g.animations.find(a=>a.name==='Walk'));parada.play();});
 function mover(v){andando=v;if(!mixer)return;if(v){andandoAcao.reset().fadeIn(.2).play();parada.fadeOut(.2)}else{parada.reset().fadeIn(.2).play();andandoAcao.fadeOut(.2)}}
 andar.onpointerdown=()=>mover(true);andar.onpointerup=()=>mover(false);
 esquerda.onclick=()=>{if(luna)luna.position.x=Math.max(-2.6,luna.position.x-.8)};
@@ -34,4 +34,3 @@ const relogio=new THREE.Clock();function animar(){requestAnimationFrame(animar);
 if(luna&&andando)luna.position.z-=d*2;if(luna){camera.position.set(luna.position.x,2.6,luna.position.z+7.5);camera.lookAt(luna.position.x,1.2,luna.position.z-3)}
 ervas.forEach(e=>e.rotation.y+=d*2);if(luna){sombra.position.x+=(luna.position.x-sombra.position.x)*d*.25;sombra.position.z+=(luna.position.z+3.2-sombra.position.z)*d*.35}renderer.render(scene,camera)}animar();
 </script></body></html>
-
