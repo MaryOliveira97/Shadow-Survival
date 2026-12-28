@@ -4,20 +4,20 @@
 <body><div id="hud">🌙 Luna<br>🌿 Energia vital: <b id="energia">60</b><br>🎯 Missão: colete ervas e fuja das sombras</div>
 <button id="esquerda">◀</button><button id="direita">▶</button><button id="andar">Andar ▶</button><button id="pegar">Pegar erva 🌿</button>
 <script type="module">
-import * as THREE from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';
+import * as THREE from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';import{MeshoptDecoder}from'three/addons/libs/meshopt_decoder.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x2a3550);scene.fog=new THREE.Fog(0x2a3550,12,50);
 const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.append(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x334455,2.6));
 const tex=new THREE.TextureLoader();tex.setCrossOrigin('anonymous');const ruaTex=tex.load('https://threejs.org/examples/textures/hardwood2_diffuse.jpg');ruaTex.wrapS=ruaTex.wrapT=THREE.RepeatWrapping;ruaTex.repeat.set(3,20);const predioTex=tex.load('https://threejs.org/examples/textures/brick_diffuse.jpg');
 const rua=new THREE.Mesh(new THREE.PlaneGeometry(9,90),new THREE.MeshStandardMaterial({map:ruaTex}));rua.rotation.x=-Math.PI/2;scene.add(rua);
-for(let i=0;i<16;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(2.6,4+Math.random()*4,2.6),new THREE.MeshStandardMaterial({map:predioTex}));p.position.set(i%2?6:-6,2,-6-i*5);scene.add(p);for(let j=0;j<6;j++){const w=new THREE.Mesh(new THREE.PlaneGeometry(.35,.45),new THREE.MeshBasicMaterial({color:0xffd98a}));w.position.set(p.position.x+(i%2?-1.32:1.32),1+j%3*1.2,p.position.z+(j<3?-.6:.6));w.rotation.y=i%2?-Math.PI/2:Math.PI/2;scene.add(w)}}
+for(let i=0;i<16;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(2.6,4+Math.random()*4,2.6),new THREE.MeshStandardMaterial({map:predioTex}));p.position.set(i%2?6:-6,2,-6-i*5);scene.add(p);for(let j=0;j<6;j++){const w=new THREE.Mesh(new THREE.PlaneGeometry(.35,.45),new THREE.MeshBasicMaterial({color:0x111111}));w.position.set(p.position.x+(i%2?-1.32:1.32),1+j%3*1.2,p.position.z+(j<3?-.6:.6));w.rotation.y=i%2?-Math.PI/2:Math.PI/2;scene.add(w)}}
 const bondinho=new THREE.Group();const corpo=new THREE.Mesh(new THREE.BoxGeometry(2,2.2,5),new THREE.MeshStandardMaterial({color:0xf2c230}));corpo.position.y=1.4;bondinho.add(corpo);
 const teto=new THREE.Mesh(new THREE.BoxGeometry(2.2,.3,5.2),new THREE.MeshStandardMaterial({color:0x333333}));teto.position.y=2.65;bondinho.add(teto);bondinho.position.set(-2.6,0,-16);scene.add(bondinho);
 const ervas=[];for(let i=0;i<6;i++){const e=new THREE.Mesh(new THREE.ConeGeometry(.3,.9,8),new THREE.MeshStandardMaterial({color:0x35d66f,emissive:0x22aa55}));e.position.set(i%2?1.4:-1.4,.45,-7-i*7);scene.add(e);ervas.push(e)}
 const sombra=new THREE.Mesh(new THREE.SphereGeometry(.85,16,16),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.78}));sombra.scale.set(1,2.4,1);sombra.position.set(-2,2,-12);scene.add(sombra);
 let luna,mixer,parada,andandoAcao,andando=false,energia=60;
-new GLTFLoader().load('./Luna.glb',g=>{luna=g.scene;luna.position.set(0,0,-2);luna.rotation.y=Math.PI;scene.add(luna);mixer=new THREE.AnimationMixer(luna);
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('./Luna.glb',g=>{luna=g.scene;luna.position.set(0,0,-2);luna.rotation.y=Math.PI;scene.add(luna);mixer=new THREE.AnimationMixer(luna);
 parada=mixer.clipAction(g.animations.find(a=>a.name==='Idle'));andandoAcao=mixer.clipAction(g.animations.find(a=>a.name==='Walk'));parada.play();});
 function mover(v){andando=v;if(!mixer)return;if(v){andandoAcao.reset().fadeIn(.2).play();parada.fadeOut(.2)}else{parada.reset().fadeIn(.2).play();andandoAcao.fadeOut(.2)}}
 andar.onpointerdown=()=>mover(true);andar.onpointerup=()=>mover(false);
